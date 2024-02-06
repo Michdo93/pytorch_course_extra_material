@@ -84,8 +84,12 @@ class ROS2ImageSubscriber(Node):
         else:
             return None
 
-    def get_image_ld(self):
-        return self.last_image_ld
+    def get_image_ld(self, rgb=True):
+        if rgb:
+            return_image = cv2.cvtColor(self.last_image_ld, cv2.COLOR_RGB2BGR)
+        else:
+            return_image = self.last_image_ld
+        return return_image
 
 
     def get_pixel_hd(self, x, y, scale=100, display_time=2000):
