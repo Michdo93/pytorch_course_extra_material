@@ -5,6 +5,110 @@ import numpy as np
 import cv2
 from cv_bridge import CvBridge
 
+def get_image_data(retry_num=5):
+    """
+    Retrieves an image from a camera using ROS2.
+    
+    Parameters:
+    - retry_num: Number of retries until it considers a fail to get the image form the camera.
+    
+    Returns:
+    An image
+    """
+    # Initialize the ROS2 Python client library
+    rclpy.init(args=None)
+    
+    # Create an instance of the ROS2ImageSubscriber to subscribe to image data
+    image_subscriber = ROS2ImageSubscriber()
+    
+    # Flag to indicate if the pixel data has been retrieved
+    got_image = False
+    
+    # Default pixel value in case no image is received
+    ld_image = None
+
+    # We set a counter of retries, to avoid locking
+    retry_index = 0
+    
+    while not got_image:
+        # Process incoming messages once, with a timeout of 1 second.
+        rclpy.spin_once(image_subscriber, timeout_sec=1)
+        
+        ld_image = image_subscriber.get_image_ld()
+        if ld_image is not None:
+            # Retrieve pixel data from the specified location in the image
+            
+            
+            
+            got_image = True
+        else:
+            # If no image is received, print a placeholder message
+            ic("NO Camera image received...Retry="+str(retry_index))
+            retry_index += 1
+            if retry_index >= retry_num:
+                break  # Exit loop if no image is received
+    
+    # Shutdown ROS2 to clean up resources
+    rclpy.shutdown()
+    
+    return ld_image
+
+
+def get_pixel_data(row=1, col=2, scale=200, display_time=5000, retry_num=5):
+    """
+    Retrieves the RGB values of a specified pixel from a camera image using ROS2.
+    
+    Parameters:
+    - row: The row index of the pixel.
+    - col: The column index of the pixel.
+    - scale: The scale factor for image processing.
+    - display_time: The display time for the image processing.
+    
+    Returns:
+    A tuple containing the RGB values of the specified pixel.
+    """
+    # Initialize the ROS2 Python client library
+    rclpy.init(args=None)
+    
+    # Create an instance of the ROS2ImageSubscriber to subscribe to image data
+    image_subscriber = ROS2ImageSubscriber()
+    
+    # Flag to indicate if the pixel data has been retrieved
+    got_pixel = False
+    
+    # Default pixel value in case no image is received
+    pixel = [0, 0, 0]
+
+    # We set a counter of retries, to avoid locking
+    retry_index = 0
+    
+    while not got_pixel:
+        # Process incoming messages once, with a timeout of 1 second.
+        rclpy.spin_once(image_subscriber, timeout_sec=1)
+        
+        # Check if an image has been received by the subscriber
+        if image_subscriber.get_image_ld() is not None:
+            # Retrieve pixel data from the specified location in the image
+            pixel = image_subscriber.get_pixel_ld(x=col, y=row, scale=scale, display_time=display_time)
+            
+            # Print the retrieved pixel value for debugging
+            ic(f"SUCCESS...Pixel at [{row},{col}] (LD) [Blue, Green, Red]:", pixel)
+            
+            # Set the flag to True as we got the pixel data
+            got_pixel = True
+        else:
+            # If no image is received, print a placeholder message
+            ic("NO Camera image received...Retry="+str(retry_index))
+            retry_index += 1
+            if retry_index >= retry_num:
+                break  # Exit loop if no image is received
+    
+    # Shutdown ROS2 to clean up resources
+    rclpy.shutdown()
+    
+    # Return the RGB values of the specified pixel
+    return pixel
+
 class ROS2ImageSubscriber(Node):
     def __init__(self, 
                 topic_name_ld = "/gatekeeper_bot_1/gatekeeper_bot_1_low_resolution_camera/image_raw",
