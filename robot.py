@@ -6,107 +6,47 @@ import cv2
 from cv_bridge import CvBridge
 
 def get_image_data(retry_num=5):
-    """
-    Retrieves an image from a camera using ROS2.
-    
-    Parameters:
-    - retry_num: Number of retries until it considers a fail to get the image form the camera.
-    
-    Returns:
-    An image
-    """
-    # Initialize the ROS2 Python client library
     rclpy.init(args=None)
-    
-    # Create an instance of the ROS2ImageSubscriber to subscribe to image data
-    image_subscriber = ROS2ImageSubscriber()
-    
-    # Flag to indicate if the pixel data has been retrieved
+    image_subscriber = ROS2ImageSubscriber(show_images = False)
     got_image = False
-    
-    # Default pixel value in case no image is received
     ld_image = None
-
-    # We set a counter of retries, to avoid locking
     retry_index = 0
-    
+
     while not got_image:
-        # Process incoming messages once, with a timeout of 1 second.
         rclpy.spin_once(image_subscriber, timeout_sec=1)
-        
         ld_image = image_subscriber.get_image_ld()
         if ld_image is not None:
-            # Retrieve pixel data from the specified location in the image
-            
-            
-            
             got_image = True
         else:
-            # If no image is received, print a placeholder message
-            ic("NO Camera image received...Retry="+str(retry_index))
+            print("NO Camera image received...Retry=" + str(retry_index))
             retry_index += 1
             if retry_index >= retry_num:
-                break  # Exit loop if no image is received
-    
-    # Shutdown ROS2 to clean up resources
+                break
+
     rclpy.shutdown()
-    
     return ld_image
 
 
 def get_pixel_data(row=1, col=2, scale=200, display_time=5000, retry_num=5):
-    """
-    Retrieves the RGB values of a specified pixel from a camera image using ROS2.
-    
-    Parameters:
-    - row: The row index of the pixel.
-    - col: The column index of the pixel.
-    - scale: The scale factor for image processing.
-    - display_time: The display time for the image processing.
-    
-    Returns:
-    A tuple containing the RGB values of the specified pixel.
-    """
-    # Initialize the ROS2 Python client library
     rclpy.init(args=None)
-    
-    # Create an instance of the ROS2ImageSubscriber to subscribe to image data
     image_subscriber = ROS2ImageSubscriber()
-    
-    # Flag to indicate if the pixel data has been retrieved
     got_pixel = False
-    
-    # Default pixel value in case no image is received
     pixel = [0, 0, 0]
-
-    # We set a counter of retries, to avoid locking
     retry_index = 0
-    
+
     while not got_pixel:
-        # Process incoming messages once, with a timeout of 1 second.
         rclpy.spin_once(image_subscriber, timeout_sec=1)
-        
-        # Check if an image has been received by the subscriber
         if image_subscriber.get_image_ld() is not None:
-            # Retrieve pixel data from the specified location in the image
             pixel = image_subscriber.get_pixel_ld(x=col, y=row, scale=scale, display_time=display_time)
-            
-            # Print the retrieved pixel value for debugging
-            ic(f"SUCCESS...Pixel at [{row},{col}] (LD) [Blue, Green, Red]:", pixel)
-            
-            # Set the flag to True as we got the pixel data
+            print(f"SUCCESS...Pixel at [{row},{col}] (LD) [Blue, Green, Red]:", pixel)
             got_pixel = True
         else:
-            # If no image is received, print a placeholder message
-            ic("NO Camera image received...Retry="+str(retry_index))
+            print("NO Camera image received...Retry=" + str(retry_index))
             retry_index += 1
             if retry_index >= retry_num:
-                break  # Exit loop if no image is received
-    
-    # Shutdown ROS2 to clean up resources
+                break
+
     rclpy.shutdown()
-    
-    # Return the RGB values of the specified pixel
     return pixel
 
 class ROS2ImageSubscriber(Node):
@@ -114,12 +54,12 @@ class ROS2ImageSubscriber(Node):
                 topic_name_ld = "/gatekeeper_bot_1/gatekeeper_bot_1_low_resolution_camera/image_raw",
                 topic_name_hd = "/gatekeeper_bot_1/gatekeeper_bot_1_high_resolution_camera/image_raw",
                 scale_factor_ld = 100,
-                scale_factor_hd = 1):
+                scale_factor_hd = 1, 
+                show_images = True):
         super().__init__('ros2_image_subscriber')
         self.scale_factor_ld = scale_factor_ld
         self.scale_factor_hd = scale_factor_hd
-        self.show_images = True  # Default visualization state
-
+        self.show_images = show_images
         self.bridge = CvBridge()
         self.last_image_ld = None
         self.last_image_hd = None
@@ -142,6 +82,7 @@ class ROS2ImageSubscriber(Node):
         try:
             cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
             cv_image_bgr = cv2.cvtColor(cv_image, cv2.COLOR_RGB2BGR)
+            print(f"Image received: {image_type}")
 
             if image_type == "ld":
                 scale_factor = self.scale_factor_ld
@@ -150,8 +91,8 @@ class ROS2ImageSubscriber(Node):
             else:
                 raise ValueError("Invalid image type")
 
-            width = cv_image_bgr.shape[1] * scale_factor
-            height = cv_image_bgr.shape[0] * scale_factor
+            width = int(cv_image_bgr.shape[1] * scale_factor)
+            height = int(cv_image_bgr.shape[0] * scale_factor)
             dimensions = (width, height)
             scaled_image = cv2.resize(cv_image_bgr, dimensions, interpolation=cv2.INTER_NEAREST)
 
@@ -189,12 +130,14 @@ class ROS2ImageSubscriber(Node):
             return None
 
     def get_image_ld(self, rgb=True):
+        if self.last_image_ld is None:
+            self.get_logger().warning("No LD image received yet.")
+            return None
         if rgb:
             return_image = cv2.cvtColor(self.last_image_ld, cv2.COLOR_RGB2BGR)
         else:
             return_image = self.last_image_ld
         return return_image
-
 
     def get_pixel_hd(self, x, y, scale=100, display_time=2000):
         if self.last_image_hd is not None:
@@ -206,7 +149,6 @@ class ROS2ImageSubscriber(Node):
         else:
             return None
 
-
     def get_image_hd(self):
         return self.last_image_hd
 
@@ -214,14 +156,33 @@ def main(args=None):
     rclpy.init(args=args)
     image_subscriber = ROS2ImageSubscriber()
 
-    # Example usage of activate and deactivate visualization
     image_subscriber.deactivate_visualization()
-    # ...some operations...
     image_subscriber.activate_visualization()
 
     rclpy.spin(image_subscriber)
     image_subscriber.destroy_node()
     cv2.destroyAllWindows()
 
+def get_pixel(args=None):
+    pixel_data = get_pixel_data(row=1, col=2, scale=200, display_time=5000)
+
+
+def show_image(in_image):
+    scale_factor = 100
+    width = int(in_image.shape[1] * scale_factor)
+    height = int(in_image.shape[0] * scale_factor)
+    dimensions = (width, height)
+    rgb_image = cv2.cvtColor(in_image, cv2.COLOR_BGR2RGB)
+    scaled_image = cv2.resize(rgb_image, dimensions, interpolation=cv2.INTER_NEAREST)
+    cv2.imshow("SCALED Image", scaled_image)
+    display_time = 0
+    cv2.waitKey(display_time)
+
+def get_image(args=None):
+    image_data = get_image_data(retry_num=5)
+    show_image(image_data)
+
+
 if __name__ == "__main__":
-    main()
+    get_image()
+    
