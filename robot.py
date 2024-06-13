@@ -82,7 +82,7 @@ class ROS2ImageSubscriber(Node):
         try:
             cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
             cv_image_bgr = cv2.cvtColor(cv_image, cv2.COLOR_RGB2BGR)
-            print(f"Image received: {image_type}")
+            
 
             if image_type == "ld":
                 scale_factor = self.scale_factor_ld
