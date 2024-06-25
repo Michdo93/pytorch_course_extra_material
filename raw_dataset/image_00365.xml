@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<annotation>
+	<folder>raw_dataset</folder>
+	<filename>image_00365.png</filename>
+	<path>/home/kodama/Downloads/raw_dataset/image_00365.png</path>
+	<source>
+		<database>Unknown</database>
+	</source>
+	<size>
+		<width>400</width>
+		<height>400</height>
+		<depth>3</depth>
+	</size>
+	<segmented>0</segmented>
+	<object>
+		<name>cell phone</name>
+		<pose>Unspecified</pose>
+		<truncated>0</truncated>
+		<difficult>0</difficult>
+		<bndbox>
+			<xmin>134</xmin>
+			<ymin>117</ymin>
+			<xmax>363</xmax>
+			<ymax>332</ymax>
+		</bndbox>
+	</object>
+</annotation>

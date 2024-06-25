@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<annotation>
+	<folder>raw_dataset</folder>
+	<filename>image_00484.png</filename>
+	<path>/home/kodama/Downloads/raw_dataset/image_00484.png</path>
+	<source>
+		<database>Unknown</database>
+	</source>
+	<size>
+		<width>400</width>
+		<height>400</height>
+		<depth>3</depth>
+	</size>
+	<segmented>0</segmented>
+	<object>
+		<name>tv</name>
+		<pose>Unspecified</pose>
+		<truncated>0</truncated>
+		<difficult>0</difficult>
+		<bndbox>
+			<xmin>117</xmin>
+			<ymin>157</ymin>
+			<xmax>382</xmax>
+			<ymax>371</ymax>
+		</bndbox>
+	</object>
+</annotation>

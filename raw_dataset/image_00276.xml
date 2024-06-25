@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<annotation>
+	<folder>raw_dataset</folder>
+	<filename>image_00276.png</filename>
+	<path>/home/kodama/Downloads/raw_dataset/image_00276.png</path>
+	<source>
+		<database>Unknown</database>
+	</source>
+	<size>
+		<width>400</width>
+		<height>400</height>
+		<depth>3</depth>
+	</size>
+	<segmented>0</segmented>
+</annotation>

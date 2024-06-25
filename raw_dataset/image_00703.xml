@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<annotation>
+	<folder>raw_dataset</folder>
+	<filename>image_00703.png</filename>
+	<path>/home/kodama/Downloads/raw_dataset/image_00703.png</path>
+	<source>
+		<database>Unknown</database>
+	</source>
+	<size>
+		<width>400</width>
+		<height>400</height>
+		<depth>3</depth>
+	</size>
+	<segmented>0</segmented>
+	<object>
+		<name>umbrella</name>
+		<pose>Unspecified</pose>
+		<truncated>0</truncated>
+		<difficult>0</difficult>
+		<bndbox>
+			<xmin>135</xmin>
+			<ymin>175</ymin>
+			<xmax>392</xmax>
+			<ymax>395</ymax>
+		</bndbox>
+	</object>
+</annotation>
