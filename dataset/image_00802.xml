@@ -1,0 +1,26 @@
+<annotation>
+	<folder>dataset</folder>
+	<filename>image_00802.png</filename>
+	<path>/home/user/ros2_ws/src/pytorch_essentials_solutions/pytorch_unit3/dataset/image_00802.png</path>
+	<source>
+		<database>Unknown</database>
+	</source>
+	<size>
+		<width>400</width>
+		<height>400</height>
+		<depth>3</depth>
+	</size>
+	<segmented>0</segmented>
+	<object>
+		<name>mini_keyboard</name>
+		<pose>Unspecified</pose>
+		<truncated>1</truncated>
+		<difficult>0</difficult>
+		<bndbox>
+			<xmin>84</xmin>
+			<ymin>312</ymin>
+			<xmax>284</xmax>
+			<ymax>400</ymax>
+		</bndbox>
+	</object>
+</annotation>
