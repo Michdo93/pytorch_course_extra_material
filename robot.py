@@ -161,7 +161,9 @@ def main(args=None):
 
     rclpy.spin(image_subscriber)
     image_subscriber.destroy_node()
-    cv2.destroyAllWindows()
+    rclpy.shutdown()
+    cv2.destroyAllWindows()  # This closes all OpenCV windows after the node is shut down
+
 
 def get_pixel(args=None):
     pixel_data = get_pixel_data(row=1, col=2, scale=200, display_time=5000)
@@ -175,8 +177,9 @@ def show_image(in_image):
     rgb_image = cv2.cvtColor(in_image, cv2.COLOR_BGR2RGB)
     scaled_image = cv2.resize(rgb_image, dimensions, interpolation=cv2.INTER_NEAREST)
     cv2.imshow("SCALED Image", scaled_image)
-    display_time = 0
+    display_time = 5000  # Change to the desired display time in milliseconds
     cv2.waitKey(display_time)
+    cv2.destroyAllWindows()  # Ensure the window closes
 
 def get_image(args=None):
     image_data = get_image_data(retry_num=5)
@@ -184,5 +187,5 @@ def get_image(args=None):
 
 
 if __name__ == "__main__":
-    get_image()
+    main()
     
